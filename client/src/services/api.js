@@ -1,0 +1,105 @@
+import axios from 'axios';
+
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
+
+// Create axios instance
+const api = axios.create({
+  baseURL: API_BASE_URL,
+  timeout: 10000,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+// Request interceptor to add auth token
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
+// Response interceptor to handle errors
+api.interceptors.response.use(
+  (response) => {
+    return response;
+  },
+  (error) => {
+    if (error.response?.status === 401) {
+      localStorage.removeItem('token');
+      window.location.href = '/login';
+    }
+    return Promise.reject(error);
+  }
+);
+
+// Auth API
+export const authAPI = {
+  post: (endpoint, data) => api.post(endpoint, data),
+  get: (endpoint) => api.get(endpoint),
+  getMe: () => api.get('/auth/me'),
+  logout: () => api.post('/auth/logout'),
+};
+
+// Shop API
+export const shopAPI = {
+  getShops: (params) => api.get('/shops', { params }),
+  getShop: (id) => api.get(`/shops/${id}`),
+  getShopCategories: () => api.get('/shops/categories'),
+  getCities: () => api.get('/shops/cities'),
+  getShopMeals: (shopId, params) => api.get(`/shops/${shopId}/meals`, { params }),
+  createShop: (data) => api.post('/shops', data),
+  updateShop: (id, data) => api.patch(`/shops/${id}`, data),
+  addMeal: (shopId, data) => api.post(`/shops/${shopId}/meals`, data),
+  updateMeal: (shopId, mealId, data) => api.patch(`/shops/${shopId}/meals/${mealId}`, data),
+};
+
+// Order API
+export const orderAPI = {
+  createOrder: (data) => api.post('/orders', data),
+  getOrders: (params) => api.get('/orders/my-orders', { params }),
+  getOrder: (id) => api.get(`/orders/${id}`),
+  trackOrder: (id) => api.get(`/orders/${id}/track`),
+  getShopOrders: (shopId, params) => api.get(`/orders/shop/${shopId}`, { params }),
+  updateOrderStatus: (id, data) => api.patch(`/orders/${id}/status`, data),
+};
+
+// Customer API
+export const customerAPI = {
+  getProfile: () => api.get('/customers/profile'),
+  updateProfile: (data) => api.patch('/customers/profile', data),
+  getFavorites: () => api.get('/customers/favorites'),
+  addToFavorites: (data) => api.post('/customers/favorites', data),
+  removeFromFavorites: (mealId) => api.delete(`/customers/favorites/${mealId}`),
+  addReview: (data) => api.post('/customers/reviews', data),
+  getReviews: () => api.get('/customers/reviews'),
+  searchMeals: (params) => api.get('/customers/search/meals', { params }),
+};
+
+// Employee API
+export const employeeAPI = {
+  getShopEmployees: (shopId) => api.get(`/employees/shop/${shopId}`),
+  addEmployee: (shopId, data) => api.post(`/employees/shop/${shopId}`, data),
+  updateEmployee: (shopId, employeeId, data) => api.patch(`/employees/shop/${shopId}/${employeeId}`, data),
+  deleteEmployee: (shopId, employeeId) => api.delete(`/employees/shop/${shopId}/${employeeId}`),
+  getJobTitles: (params) => api.get('/employees/job-titles', { params }),
+  getDeliveryManOrders: () => api.get('/employees/delivery/orders'),
+  updateDeliveryStatus: (orderId, data) => api.patch(`/employees/delivery/orders/${orderId}/status`, data),
+};
+
+// Tracking API
+export const trackingAPI = {
+  addTrackingPoint: (orderId, data) => api.post(`/tracking/orders/${orderId}`, data),
+  getOrderTracking: (orderId) => api.get(`/tracking/orders/${orderId}`),
+  getDeliveryManLocation: (orderId) => api.get(`/tracking/orders/${orderId}/location`),
+  getActiveDeliveries: () => api.get('/tracking/active-deliveries'),
+  getDeliveryRoute: () => api.get('/tracking/route'),
+};
+
+export default api;
