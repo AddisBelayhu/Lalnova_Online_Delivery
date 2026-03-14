@@ -67,6 +67,26 @@ export const AuthProvider = ({ children }) => {
     }
   }, [state.token]);
 
+  // Normalize raw employee/customer from getMe into a consistent shape
+  const normalizeUser = (rawUser) => {
+    if (!rawUser) return null;
+    // Employee: has jobTitle relation
+    if (rawUser.jobTitle) {
+      return {
+        id: rawUser.id,
+        firstName: rawUser.firstName,
+        lastName: rawUser.lastName,
+        email: rawUser.email,
+        username: rawUser.username,
+        role: rawUser.jobTitle.title,
+        shopId: rawUser.shopId,
+        shopName: rawUser.shop?.name,
+      };
+    }
+    // Customer: has no jobTitle
+    return { ...rawUser, role: 'customer' };
+  };
+
   useEffect(() => {
     const verifyToken = async () => {
       if (state.token && !state.user) {
@@ -76,7 +96,7 @@ export const AuthProvider = ({ children }) => {
           dispatch({
             type: 'LOGIN_SUCCESS',
             payload: {
-              user: response.data.user,
+              user: normalizeUser(response.data.data?.user || response.data.user),
               token: state.token,
             },
           });

@@ -8,7 +8,7 @@ export class RecommendationEngine {
 
   // Get personalized shop recommendations
   getRecommendedShops(allShops, limit = 6) {
-    if (!allShops || allShops.length === 0) return [];
+    if (!allShops || !Array.isArray(allShops) || allShops.length === 0) return [];
 
     const { frequentShops } = this.preferences;
     const scored = allShops.map(shop => ({
@@ -54,28 +54,32 @@ export class RecommendationEngine {
     const lowerQuery = query.toLowerCase();
 
     // Shop suggestions
-    shops?.forEach(shop => {
-      if (shop.name.toLowerCase().includes(lowerQuery)) {
-        suggestions.push({
-          type: 'shop',
-          id: shop.id,
-          name: shop.name,
-          category: shop.category?.name
-        });
-      }
-    });
+    if (shops && Array.isArray(shops)) {
+      shops.forEach(shop => {
+        if (shop.name && shop.name.toLowerCase().includes(lowerQuery)) {
+          suggestions.push({
+            type: 'shop',
+            id: shop.id,
+            name: shop.name,
+            category: shop.category?.name || 'Restaurant'
+          });
+        }
+      });
+    }
 
     // Meal suggestions
-    meals?.forEach(meal => {
-      if (meal.name.toLowerCase().includes(lowerQuery)) {
-        suggestions.push({
-          type: 'meal',
-          id: meal.id,
-          name: meal.name,
-          shopName: meal.shop?.name
-        });
-      }
-    });
+    if (meals && Array.isArray(meals)) {
+      meals.forEach(meal => {
+        if (meal.name && meal.name.toLowerCase().includes(lowerQuery)) {
+          suggestions.push({
+            type: 'meal',
+            id: meal.id,
+            name: meal.name,
+            shopName: meal.shop?.name || 'Restaurant'
+          });
+        }
+      });
+    }
 
     return suggestions.slice(0, 8);
   }

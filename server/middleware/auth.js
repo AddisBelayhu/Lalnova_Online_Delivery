@@ -111,7 +111,8 @@ const protect = async (req, res, next) => {
 
 const restrictTo = (...roles) => {
   return (req, res, next) => {
-    if (!roles.includes(req.user.jobTitle?.title.toLowerCase())) {
+    const userRole = req.user.jobTitle?.title?.toLowerCase() || req.user.role?.toLowerCase();
+    if (!roles.includes(userRole)) {
       return next(
         new AppError('You do not have permission to perform this action', 403)
       );

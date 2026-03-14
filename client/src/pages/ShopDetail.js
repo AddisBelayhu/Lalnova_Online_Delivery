@@ -105,7 +105,7 @@ const ShopDetail = () => {
     );
   }
 
-  if (!shop) {
+  if (!shop?.data) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
@@ -118,21 +118,23 @@ const ShopDetail = () => {
     );
   }
 
+  const shopData = shop.data;
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <div className="relative">
         <div className="h-64 bg-gray-300 relative">
           <img
-            src={shop.image || '/api/placeholder/1200/400'}
-            alt={shop.name}
+            src={shopData.image || '/api/placeholder/1200/400'}
+            alt={shopData.name}
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-black bg-opacity-40"></div>
           <div className="absolute bottom-0 left-0 right-0 text-white p-8">
             <div className="max-w-7xl mx-auto">
-              <h1 className="text-3xl font-bold mb-2">{shop.name}</h1>
-              <p className="text-lg opacity-90">{shop.category.name}</p>
+              <h1 className="text-3xl font-bold mb-2">{shopData.name}</h1>
+              <p className="text-lg opacity-90">{shopData.category?.name}</p>
             </div>
           </div>
         </div>
@@ -149,15 +151,15 @@ const ShopDetail = () => {
                   <div className="space-y-2 text-sm">
                     <div className="flex items-center text-gray-600">
                       <MapPin className="h-4 w-4 mr-2" />
-                      <span>{shop.address}</span>
+                      <span>{shopData.address}</span>
                     </div>
                     <div className="flex items-center text-gray-600">
                       <Phone className="h-4 w-4 mr-2" />
-                      <span>{shop.phone}</span>
+                      <span>{shopData.phone}</span>
                     </div>
                     <div className="flex items-center text-gray-600">
                       <Clock className="h-4 w-4 mr-2" />
-                      <span>{shop.openTime} - {shop.closeTime}</span>
+                      <span>{shopData.openTime} - {shopData.closeTime}</span>
                     </div>
                   </div>
                 </div>
@@ -165,15 +167,15 @@ const ShopDetail = () => {
                 <div className="border-t pt-4">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-gray-600">Min. Order</span>
-                    <span className="font-semibold">${shop.minimumCharge}</span>
+                    <span className="font-semibold">${shopData.minimumCharge}</span>
                   </div>
                   <div className="flex items-center justify-between text-sm mt-2">
                     <span className="text-gray-600">Delivery Fee</span>
-                    <span className="font-semibold">${shop.deliveryFee}</span>
+                    <span className="font-semibold">${shopData.deliveryFee}</span>
                   </div>
-                  {shop.discountPercent > 0 && (
+                  {shopData.discountPercent > 0 && (
                     <div className="mt-2 bg-red-50 text-red-600 text-sm p-2 rounded">
-                      {shop.discountPercent}% off orders above ${shop.discountStartLimit}
+                      {shopData.discountPercent}% off orders above ${shopData.discountStartLimit}
                     </div>
                   )}
                 </div>
@@ -187,11 +189,11 @@ const ShopDetail = () => {
                 </div>
 
                 {/* Services */}
-                {shop.services?.length > 0 && (
+                {shopData.services && shopData.services.length > 0 && (
                   <div className="border-t pt-4">
                     <h4 className="font-medium text-gray-900 mb-2">Services</h4>
                     <div className="flex flex-wrap gap-2">
-                      {shop.services.map(service => (
+                      {shopData.services.map(service => (
                         <span
                           key={service.service.id}
                           className="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded"

@@ -37,10 +37,10 @@ const Home = () => {
 
   // Generate smart search suggestions
   useEffect(() => {
-    if (debouncedSearch.trim().length > 2) {
+    if (debouncedSearch.trim().length > 2 && shops?.data && Array.isArray(shops.data)) {
       const suggestions = recommendationEngine.getSearchSuggestions(
         debouncedSearch,
-        shops?.data || [],
+        shops.data,
         []
       );
       setSearchSuggestions(suggestions);
@@ -70,20 +70,20 @@ const Home = () => {
 
   // Get intelligent recommendations
   const featuredShops = React.useMemo(() => {
-    if (!shops?.data) return [];
+    if (!shops?.data || !Array.isArray(shops.data)) return [];
     return recommendationEngine.getRecommendedShops(shops.data, 6);
   }, [shops]);
 
   return (
     <div>
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-primary-600 to-primary-700 text-white">
+      <section className="bg-gradient-to-r from-orange-500 via-orange-600 to-red-600 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
           <div className="text-center">
             <h1 className="text-4xl md:text-6xl font-bold mb-6">
               Delicious Food Delivered Fast
             </h1>
-            <p className="text-xl md:text-2xl mb-8 text-primary-100">
+            <p className="text-xl md:text-2xl mb-8 text-orange-50">
               Order from your favorite restaurants in Palestine
             </p>
             
@@ -179,7 +179,7 @@ const Home = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-bold text-center mb-12">Browse by Category</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-            {categories?.data?.map((category) => (
+            {categories?.data && Array.isArray(categories.data) && categories.data.map((category) => (
               <button
                 key={category.id}
                 onClick={() => setSelectedCategory(category.id === selectedCategory ? null : category.id)}
@@ -192,7 +192,7 @@ const Home = () => {
                 <div className="text-center">
                   <div className="text-2xl mb-2">🍽️</div>
                   <div className="font-medium">{category.name}</div>
-                  <div className="text-sm text-gray-500">{category._count.shops} places</div>
+                  <div className="text-sm text-gray-500">{category._count?.shops || 0} places</div>
                 </div>
               </button>
             ))}
@@ -320,15 +320,15 @@ const Home = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="bg-primary-600 text-white py-16">
+      <section className="bg-gradient-to-r from-orange-500 to-red-600 text-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl font-bold mb-4">Ready to Order?</h2>
-          <p className="text-xl mb-8 text-primary-100">
+          <p className="text-xl mb-8 text-orange-50">
             Join thousands of satisfied customers enjoying delicious food delivery
           </p>
           <Link
             to="/register"
-            className="bg-white text-primary-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors"
+            className="bg-white text-orange-600 px-8 py-3 rounded-lg font-semibold hover:bg-orange-50 transition-colors shadow-lg"
           >
             Get Started Now
           </Link>

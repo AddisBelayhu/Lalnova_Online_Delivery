@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useQuery } from 'react-query';
 import { Link } from 'react-router-dom';
 import { Search, Filter, Star, Clock, MapPin, ChevronDown } from 'lucide-react';
@@ -25,20 +25,24 @@ const Shops = () => {
     // Search is handled by the query
   };
 
-  const sortedShops = shops?.data?.sort((a, b) => {
-    switch (sortBy) {
-      case 'name':
-        return a.name.localeCompare(b.name);
-      case 'rating':
-        return (b.averageRating || 0) - (a.averageRating || 0);
-      case 'delivery':
-        return a.deliveryFee - b.deliveryFee;
-      case 'minOrder':
-        return a.minimumCharge - b.minimumCharge;
-      default:
-        return 0;
-    }
-  }) || [];
+  const sortedShops = React.useMemo(() => {
+    if (!shops?.data || !Array.isArray(shops.data)) return [];
+    
+    return [...shops.data].sort((a, b) => {
+      switch (sortBy) {
+        case 'name':
+          return a.name.localeCompare(b.name);
+        case 'rating':
+          return (b.averageRating || 0) - (a.averageRating || 0);
+        case 'delivery':
+          return a.deliveryFee - b.deliveryFee;
+        case 'minOrder':
+          return a.minimumCharge - b.minimumCharge;
+        default:
+          return 0;
+      }
+    });
+  }, [shops, sortBy]);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -88,7 +92,7 @@ const Shops = () => {
                 <div>
                   <h4 className="font-medium text-gray-900 mb-3">Categories</h4>
                   <div className="space-y-2">
-                    {categories?.data?.map((category) => (
+                    {categories?.data && Array.isArray(categories.data) && categories.data.map((category) => (
                       <label key={category.id} className="flex items-center">
                         <input
                           type="radio"
@@ -98,7 +102,7 @@ const Shops = () => {
                           className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300"
                         />
                         <span className="ml-2 text-sm text-gray-700">{category.name}</span>
-                        <span className="ml-auto text-xs text-gray-500">({category._count.shops})</span>
+                        <span className="ml-auto text-xs text-gray-500">({category._count?.shops || 0})</span>
                       </label>
                     ))}
                   </div>
@@ -108,14 +112,14 @@ const Shops = () => {
                 <div>
                   <h4 className="font-medium text-gray-900 mb-3">Cities</h4>
                   <div className="space-y-2">
-                    {cities?.data?.map((city) => (
+                    {cities?.data && Array.isArray(cities.data) && cities.data.map((city) => (
                       <details key={city.id} className="group">
                         <summary className="flex items-center cursor-pointer text-sm text-gray-700 hover:text-gray-900">
                           {city.name}
-                          <span className="ml-auto text-xs text-gray-500">({city._count.shops})</span>
+                          <span className="ml-auto text-xs text-gray-500">({city._count?.shops || 0})</span>
                         </summary>
                         <div className="ml-4 mt-2 space-y-1">
-                          {city.areas.map((area) => (
+                          {city.areas && Array.isArray(city.areas) && city.areas.map((area) => (
                             <label key={area.id} className="flex items-center text-sm">
                               <input
                                 type="radio"
@@ -125,7 +129,7 @@ const Shops = () => {
                                 className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300"
                               />
                               <span className="ml-2 text-gray-600">{area.name}</span>
-                              <span className="ml-auto text-xs text-gray-500">({area._count.shops})</span>
+                              <span className="ml-auto text-xs text-gray-500">({area._count?.shops || 0})</span>
                             </label>
                           ))}
                         </div>
@@ -224,9 +228,9 @@ const Shops = () => {
                             {shop.name}
                           </h3>
                         </div>
-                        <p className="text-gray-600 text-sm mb-3">{shop.category.name}</p>
+                        <p className="text-gray-600 text-sm mb-3">{shop.category?.name}</p>
                         <p className="text-gray-500 text-xs mb-3 line-clamp-2">
-                          {shop.address}, {shop.area.name}, {shop.area.city.name}
+                          {shop.address}, {shop.area?.name}, {shop.area?.city?.name}
                         </p>
                         <div className="flex items-center justify-between text-sm">
                           <div className="flex items-center">

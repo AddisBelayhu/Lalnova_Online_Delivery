@@ -33,7 +33,11 @@ api.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       localStorage.removeItem('token');
-      window.location.href = '/login';
+      // Redirect employees to employee login, customers to customer login
+      const path = window.location.pathname.startsWith('/dashboard')
+        ? '/employee/login'
+        : '/login';
+      window.location.href = path;
     }
     return Promise.reject(error);
   }

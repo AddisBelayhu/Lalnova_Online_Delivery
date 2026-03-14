@@ -207,7 +207,8 @@ class ShopController {
       const { areaId, categoryId, ...updateData } = req.body;
 
       // Check if user is manager of this shop
-      if (req.user.role === 'manager' && req.user.shopId !== parseInt(shopId)) {
+      const userRole = req.user.jobTitle?.title?.toLowerCase();
+      if (userRole === 'manager' && req.user.shopId !== parseInt(shopId)) {
         return next(new AppError('You can only update your own shop', 403));
       }
 
@@ -242,7 +243,12 @@ class ShopController {
       const { shopId } = req.params;
       const { categoryId, menuCategoryId } = req.query;
 
-      const where = { shopId: parseInt(shopId), isAvailable: true };
+      const where = { shopId: parseInt(shopId) };
+      
+      // Only filter available meals for public (unauthenticated) requests
+      if (!req.user) {
+        where.isAvailable = true;
+      }
       
       if (categoryId) {
         where.foodCategoryId = parseInt(categoryId);
@@ -294,8 +300,9 @@ class ShopController {
       const { name, description, price, foodCategoryId, menuCategoryId, ...mealData } = req.body;
 
       // Check if user is manager or chief of this shop
-      if (!['manager', 'chief'].includes(req.user.role) || req.user.shopId !== parseInt(shopId)) {
-        return next(new AppError('You can only add meals to your own shop', 403));
+      const userRole = req.user.jobTitle?.title?.toLowerCase();
+      if (!['manager', 'chief'].includes(userRole)) {
+        return next(new AppError('You do not have permission to add meals', 403));
       }
 
       const meal = await prisma.meal.create({
@@ -331,8 +338,9 @@ class ShopController {
       const { foodCategoryId, menuCategoryId, ...updateData } = req.body;
 
       // Check if user is manager or chief of this shop
-      if (!['manager', 'chief'].includes(req.user.role) || req.user.shopId !== parseInt(shopId)) {
-        return next(new AppError('You can only update meals in your own shop', 403));
+      const userRole = req.user.jobTitle?.title?.toLowerCase();
+      if (!['manager', 'chief'].includes(userRole)) {
+        return next(new AppError('You do not have permission to update meals', 403));
       }
 
       // Verify meal belongs to this shop
