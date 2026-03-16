@@ -148,7 +148,7 @@ export const AuthProvider = ({ children }) => {
       return response.data;
     } catch (error) {
       dispatch({ type: 'LOGIN_FAILURE' });
-      const message = error.response?.data?.message || 'Registration failed';
+      const message = error.response?.data?.message || error.message || 'Registration failed';
       toast.error(message);
       throw error;
     }

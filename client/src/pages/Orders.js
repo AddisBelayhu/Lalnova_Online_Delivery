@@ -94,7 +94,7 @@ const Orders = () => {
     );
   }
 
-  const ordersList = orders?.data || [];
+  const ordersList = orders?.data?.data || [];
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -159,9 +159,9 @@ const Orders = () => {
                         <span className="text-lg font-semibold text-gray-900">
                           Order #{order.id}
                         </span>
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(order.status.status)}`}>
-                          {getStatusIcon(order.status.status)}
-                          <span className="ml-1">{order.status.status}</span>
+                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(order.status?.status || 'New')}`}>
+                          {getStatusIcon(order.status?.status || 'New')}
+                          <span className="ml-1">{order.status?.status || 'New'}</span>
                         </span>
                       </div>
                       <p className="text-sm text-gray-600">
@@ -176,7 +176,7 @@ const Orders = () => {
                         <Eye className="h-4 w-4 mr-1" />
                         View Details
                       </Link>
-                      {order.status.status === 'OnDelivery' && (
+                      {order.status?.status === 'OnDelivery' && (
                         <Link
                           to={`/orders/${order.id}/track`}
                           className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700"
@@ -194,23 +194,25 @@ const Orders = () => {
                     <div className="lg:col-span-2">
                       <div className="flex items-start gap-4">
                         <div className="w-16 h-16 bg-gray-200 rounded-lg flex-shrink-0">
-                          <img
-                            src={order.shop.image || '/api/placeholder/64/64'}
-                            alt={order.shop.name}
-                            className="w-full h-full object-cover rounded-lg"
-                          />
+                          {order.shop?.image && (
+                            <img
+                              src={order.shop.image}
+                              alt={order.shop?.name || 'Shop'}
+                              className="w-full h-full object-cover rounded-lg"
+                            />
+                          )}
                         </div>
                         <div className="flex-1">
-                          <h3 className="font-semibold text-gray-900">{order.shop.name}</h3>
-                          <p className="text-sm text-gray-600 mb-2">{order.shop.address}</p>
+                          <h3 className="font-semibold text-gray-900">{order.shop?.name || 'Restaurant'}</h3>
+                          <p className="text-sm text-gray-600 mb-2">{order.shop?.address || ''}</p>
                           <div className="space-y-1">
-                            {order.orderMeals.map((orderMeal) => (
-                              <div key={orderMeal.meal.id} className="flex items-center justify-between text-sm">
+                            {order.orderMeals?.map((orderMeal) => (
+                              <div key={orderMeal.meal?.id} className="flex items-center justify-between text-sm">
                                 <span className="text-gray-700">
-                                  {orderMeal.quantity}x {orderMeal.meal.name}
+                                  {orderMeal.quantity}x {orderMeal.meal?.name || 'Item'}
                                 </span>
                                 <span className="text-gray-600">
-                                  ${(orderMeal.meal.price * orderMeal.quantity).toFixed(2)}
+                                  ${((orderMeal.meal?.price || 0) * orderMeal.quantity).toFixed(2)}
                                 </span>
                               </div>
                             ))}
@@ -245,14 +247,14 @@ const Orders = () => {
                         </div>
                         <div className="flex items-center text-sm text-gray-600">
                           <Phone className="h-4 w-4 mr-1" />
-                          <span>{order.paymentMethod.method}</span>
+                          <span>{order.paymentMethod?.method || 'N/A'}</span>
                         </div>
                       </div>
                     </div>
                   </div>
 
                   {/* Delivery Man Info (if on delivery) */}
-                  {order.status.status === 'OnDelivery' && order.deliveryMan && (
+                  {order.status?.status === 'OnDelivery' && order.deliveryMan && (
                     <div className="mt-4 pt-4 border-t">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">

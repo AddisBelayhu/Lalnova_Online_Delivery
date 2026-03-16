@@ -109,6 +109,8 @@ const Register = () => {
 
     try {
       const { confirmPassword, ...registrationData } = formData;
+      // areaId must be a number — Joi validation rejects strings
+      registrationData.areaId = parseInt(registrationData.areaId, 10);
       await register(registrationData);
       navigate('/');
     } catch (error) {
@@ -118,7 +120,7 @@ const Register = () => {
     }
   };
 
-  const selectedCity = cities?.data?.find(city => 
+  const selectedCity = cities?.data?.data?.find(city => 
     city.areas.some(area => area.id === parseInt(formData.areaId))
   );
 
@@ -305,7 +307,7 @@ const Register = () => {
                   }`}
                 >
                   <option value="">Select your area</option>
-                  {cities?.data?.map((city) => (
+                  {cities?.data?.data?.map((city) => (
                     <optgroup key={city.id} label={city.name}>
                       {city.areas.map((area) => (
                         <option key={area.id} value={area.id}>

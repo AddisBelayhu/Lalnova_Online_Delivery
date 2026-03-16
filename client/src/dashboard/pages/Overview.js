@@ -3,9 +3,9 @@ import { useQuery } from 'react-query';
 import { Link, Navigate } from 'react-router-dom';
 import {
   ShoppingBag, Clock, CheckCircle, TrendingUp,
-  DollarSign, Users, ArrowRight, AlertCircle
+  DollarSign, Users, ArrowRight, AlertCircle, UtensilsCrossed
 } from 'lucide-react';
-import { orderAPI, employeeAPI } from '../../services/api';
+import { orderAPI, employeeAPI, shopAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import clsx from 'clsx';
 
@@ -53,13 +53,20 @@ export default function Overview() {
     { enabled: !!shopId && !isDeliveryMan }
   );
 
+  const { data: mealsData } = useQuery(
+    ['shopMeals', shopId],
+    () => shopAPI.getShopMeals(shopId),
+    { enabled: !!shopId && !isDeliveryMan, staleTime: 5 * 60 * 1000 }
+  );
+
   // Redirect delivery men to their own dashboard (after all hooks)
   if (isDeliveryMan) {
     return <Navigate to="/dashboard/deliveries" replace />;
   }
 
-  const orders = ordersData?.data || [];
-  const employees = employeesData?.data || [];
+  const orders = ordersData?.data?.data || [];
+  const employees = employeesData?.data?.data || [];
+  const menuItems = (mealsData?.data?.data || []).length;
 
   // Compute stats
   const today = new Date().toDateString();
@@ -77,8 +84,8 @@ export default function Overview() {
   if (isLoading) {
     return (
       <div className="space-y-6 animate-pulse">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {[...Array(4)].map((_, i) => (
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+          {[...Array(5)].map((_, i) => (
             <div key={i} className="bg-white rounded-2xl p-5 h-28 border border-gray-100" />
           ))}
         </div>
@@ -102,7 +109,7 @@ export default function Overview() {
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         <StatCard
           icon={ShoppingBag}
           label="Today's Orders"
@@ -123,6 +130,13 @@ export default function Overview() {
           value={`$${todayRevenue.toFixed(0)}`}
           sub="Delivered only"
           color="bg-green-100 text-green-600"
+        />
+        <StatCard
+          icon={UtensilsCrossed}
+          label="Menu Items"
+          value={menuItems}
+          sub="Total meals"
+          color="bg-yellow-100 text-yellow-600"
         />
         <StatCard
           icon={Users}

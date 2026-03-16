@@ -176,8 +176,8 @@ export default function Orders() {
     }
   );
 
-  const orders = ordersData?.data || [];
-  const deliveryEmployees = (employeesData?.data || []).filter(
+  const orders = ordersData?.data?.data || [];
+  const deliveryEmployees = (employeesData?.data?.data || []).filter(
     e => e.jobTitle?.title?.toLowerCase() === 'delivery man'
   );
 

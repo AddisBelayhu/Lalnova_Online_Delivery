@@ -26,8 +26,6 @@ const DeliveryDashboard  = lazy(() => import('./dashboard/pages/DeliveryDashboar
 const Home         = lazy(() => import('./pages/Home'));
 const Login        = lazy(() => import('./pages/Login'));
 const Register     = lazy(() => import('./pages/Register'));
-const Shops        = lazy(() => import('./pages/Shops'));
-const ShopDetail   = lazy(() => import('./pages/ShopDetail'));
 const Cart         = lazy(() => import('./pages/Cart'));
 const Orders       = lazy(() => import('./pages/Orders'));
 const OrderDetail  = lazy(() => import('./pages/OrderDetail'));
@@ -64,10 +62,11 @@ function App() {
                   <Route index element={<Home />} />
                   <Route path="login" element={<Login />} />
                   <Route path="register" element={<Register />} />
-                  <Route path="shops" element={<Shops />} />
-                  <Route path="shops/:id" element={<ShopDetail />} />
                   <Route path="search" element={<Search />} />
                   <Route path="employee/login" element={<EmployeeLogin />} />
+                  {/* Redirect old multi-shop routes to home */}
+                  <Route path="shops" element={<Navigate to="/" replace />} />
+                  <Route path="shops/:id" element={<Navigate to="/" replace />} />
 
                   <Route element={<ProtectedRoute />}>
                     <Route path="cart" element={<Cart />} />

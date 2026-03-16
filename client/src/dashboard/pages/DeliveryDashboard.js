@@ -126,7 +126,7 @@ export default function DeliveryDashboard() {
     }
   );
 
-  const orders = data?.data || [];
+  const orders = data?.data?.data || [];
   const packaging = orders.filter(o => o.status?.status === 'Packaging');
   const onDelivery = orders.filter(o => o.status?.status === 'OnDelivery');
 

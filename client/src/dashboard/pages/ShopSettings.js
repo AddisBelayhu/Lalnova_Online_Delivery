@@ -19,8 +19,8 @@ export default function ShopSettings() {
   const [form, setForm] = useState(null);
 
   useEffect(() => {
-    if (data?.data) {
-      const s = data.data;
+    if (data?.data?.data) {
+      const s = data.data.data;
       setForm({
         name: s.name || '',
         email: s.email || '',

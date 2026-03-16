@@ -92,7 +92,7 @@ function EmployeeModal({ employee, shopId, onClose }) {
               className="w-full text-sm border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-orange-400"
             >
               <option value="">Select job title</option>
-              {(jobTitlesData?.data || []).map(jt => (
+              {(jobTitlesData?.data?.data || []).map(jt => (
                 <option key={jt.id} value={jt.id}>{jt.title}</option>
               ))}
             </select>
@@ -177,7 +177,7 @@ export default function Employees() {
     { enabled: !!shopId }
   );
 
-  const employees = (data?.data || []).filter(e =>
+  const employees = (data?.data?.data || []).filter(e =>
     !search ||
     `${e.firstName} ${e.lastName} ${e.username} ${e.jobTitle?.title}`.toLowerCase().includes(search.toLowerCase())
   );
