@@ -1,13 +1,16 @@
 import React, { createContext, useContext, useReducer, useEffect } from 'react';
 import { authAPI } from '../services/api';
+import { useQueryClient } from 'react-query';
 import toast from 'react-hot-toast';
 
 const AuthContext = createContext();
 
+const storedToken = localStorage.getItem('token');
+
 const initialState = {
   user: null,
-  token: localStorage.getItem('token'),
-  isLoading: false,
+  token: storedToken,
+  isLoading: !!storedToken, // true while verifying existing token
   isAuthenticated: false,
 };
 
@@ -58,6 +61,7 @@ const authReducer = (state, action) => {
 
 export const AuthProvider = ({ children }) => {
   const [state, dispatch] = useReducer(authReducer, initialState);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     if (state.token) {
@@ -117,13 +121,18 @@ export const AuthProvider = ({ children }) => {
       dispatch({ type: 'LOGIN_START' });
       const endpoint = isEmployee ? '/auth/login/employee' : '/auth/login/customer';
       const response = await authAPI.post(endpoint, credentials);
-      
+
+      // Normalize response: customer login uses createSendToken → { token, data: { user } }
+      // Employee login returns → { data: { user, token } }
+      const token = response.data.token || response.data.data?.token;
+      const user = response.data.data?.user || response.data.data;
+
       dispatch({
         type: 'LOGIN_SUCCESS',
-        payload: response.data.data,
+        payload: { user: normalizeUser(user), token },
       });
 
-      toast.success(`Welcome back, ${response.data.data.user.firstName}!`);
+      toast.success(`Welcome back, ${user.firstName}!`);
       return response.data;
     } catch (error) {
       dispatch({ type: 'LOGIN_FAILURE' });
@@ -138,17 +147,22 @@ export const AuthProvider = ({ children }) => {
       dispatch({ type: 'LOGIN_START' });
       const endpoint = isEmployee ? '/auth/register/employee' : '/auth/register/customer';
       const response = await authAPI.post(endpoint, userData);
-      
+
+      // Same normalization as login
+      const token = response.data.token || response.data.data?.token;
+      const user = response.data.data?.user || response.data.data;
+
       dispatch({
         type: 'LOGIN_SUCCESS',
-        payload: response.data.data,
+        payload: { user: normalizeUser(user), token },
       });
 
-      toast.success(`Welcome to Delivery.PS, ${response.data.data.user.firstName}!`);
+      toast.success(`Welcome to LalNova, ${user.firstName}!`);
       return response.data;
     } catch (error) {
       dispatch({ type: 'LOGIN_FAILURE' });
       const message = error.response?.data?.message || error.message || 'Registration failed';
+      console.error('Registration error full:', error.response?.data);
       toast.error(message);
       throw error;
     }
@@ -162,6 +176,7 @@ export const AuthProvider = ({ children }) => {
     } catch (error) {
       console.error('Logout error:', error);
     } finally {
+      queryClient.clear(); // wipe all cached queries so next user starts fresh
       dispatch({ type: 'LOGOUT' });
       toast.success('Logged out successfully');
     }

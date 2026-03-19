@@ -2,8 +2,8 @@ import React from 'react';
 import { useQuery } from 'react-query';
 import { Link, Navigate } from 'react-router-dom';
 import {
-  ShoppingBag, Clock, CheckCircle, TrendingUp,
-  DollarSign, Users, ArrowRight, AlertCircle, UtensilsCrossed
+  ShoppingBag, Clock, DollarSign, Users, ArrowRight,
+  AlertCircle, UtensilsCrossed, CreditCard
 } from 'lucide-react';
 import { orderAPI, employeeAPI, shopAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
@@ -59,7 +59,6 @@ export default function Overview() {
     { enabled: !!shopId && !isDeliveryMan, staleTime: 5 * 60 * 1000 }
   );
 
-  // Redirect delivery men to their own dashboard (after all hooks)
   if (isDeliveryMan) {
     return <Navigate to="/dashboard/deliveries" replace />;
   }
@@ -68,12 +67,13 @@ export default function Overview() {
   const employees = employeesData?.data?.data || [];
   const menuItems = (mealsData?.data?.data || []).length;
 
-  // Compute stats
   const today = new Date().toDateString();
   const todayOrders = orders.filter(o => new Date(o.orderTime).toDateString() === today);
   const activeOrders = orders.filter(o => !['Delivered', 'NotDelivered'].includes(o.status?.status));
   const todayRevenue = todayOrders
-    .filter(o => o.status?.status === 'Delivered')
+    .reduce((sum, o) => sum + o.totalPrice, 0);
+  const onlinePaymentsRevenue = todayOrders
+    .filter(o => o.paymentMethod?.method === 'CreditCard')
     .reduce((sum, o) => sum + o.totalPrice, 0);
   const pendingOrders = orders.filter(o => o.status?.status === 'New');
 
@@ -84,8 +84,8 @@ export default function Overview() {
   if (isLoading) {
     return (
       <div className="space-y-6 animate-pulse">
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-          {[...Array(5)].map((_, i) => (
+        <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
+          {[...Array(6)].map((_, i) => (
             <div key={i} className="bg-white rounded-2xl p-5 h-28 border border-gray-100" />
           ))}
         </div>
@@ -95,7 +95,6 @@ export default function Overview() {
 
   return (
     <div className="space-y-6">
-      {/* Urgent alert */}
       {pendingOrders.length > 0 && (
         <div className="bg-red-50 border border-red-200 rounded-2xl p-4 flex items-center gap-3">
           <AlertCircle className="h-5 w-5 text-red-500 flex-shrink-0" />
@@ -109,42 +108,13 @@ export default function Overview() {
       )}
 
       {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-        <StatCard
-          icon={ShoppingBag}
-          label="Today's Orders"
-          value={todayOrders.length}
-          sub="All statuses"
-          color="bg-orange-100 text-orange-600"
-        />
-        <StatCard
-          icon={Clock}
-          label="Active Orders"
-          value={activeOrders.length}
-          sub="In progress"
-          color="bg-blue-100 text-blue-600"
-        />
-        <StatCard
-          icon={DollarSign}
-          label="Today's Revenue"
-          value={`$${todayRevenue.toFixed(0)}`}
-          sub="Delivered only"
-          color="bg-green-100 text-green-600"
-        />
-        <StatCard
-          icon={UtensilsCrossed}
-          label="Menu Items"
-          value={menuItems}
-          sub="Total meals"
-          color="bg-yellow-100 text-yellow-600"
-        />
-        <StatCard
-          icon={Users}
-          label="Employees"
-          value={employees.length}
-          sub="Active staff"
-          color="bg-purple-100 text-purple-600"
-        />
+      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+        <StatCard icon={ShoppingBag} label="Today's Orders" value={todayOrders.length} sub="All statuses" color="bg-orange-100 text-orange-600" />
+        <StatCard icon={Clock} label="Active Orders" value={activeOrders.length} sub="In progress" color="bg-blue-100 text-blue-600" />
+        <StatCard icon={DollarSign} label="Today's Revenue" value={`$${todayRevenue.toFixed(0)}`} sub="All orders today" color="bg-green-100 text-green-600" />
+        <StatCard icon={CreditCard} label="Online Payments" value={`$${onlinePaymentsRevenue.toFixed(0)}`} sub="Card orders today" color="bg-indigo-100 text-indigo-600" />
+        <StatCard icon={UtensilsCrossed} label="Menu Items" value={menuItems} sub="Total meals" color="bg-yellow-100 text-yellow-600" />
+        <StatCard icon={Users} label="Employees" value={employees.length} sub="Active staff" color="bg-purple-100 text-purple-600" />
       </div>
 
       {/* Recent Orders */}
@@ -174,6 +144,11 @@ export default function Overview() {
               </div>
               <div className="flex items-center gap-3">
                 <span className="text-sm font-semibold text-gray-900">${order.totalPrice?.toFixed(2)}</span>
+                {order.paymentMethod?.method === 'CreditCard' && (
+                  <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full flex items-center gap-1">
+                    <CreditCard className="h-3 w-3" /> Card
+                  </span>
+                )}
                 <span className={clsx('text-xs px-2.5 py-1 rounded-full font-medium', STATUS_COLORS[order.status?.status])}>
                   {order.status?.status}
                 </span>

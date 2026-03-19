@@ -106,4 +106,21 @@ export const trackingAPI = {
   getDeliveryRoute: () => api.get('/tracking/route'),
 };
 
+// Payment API
+export const paymentAPI = {
+  getConfig: () => api.get('/payments/config'),
+  createIntent: (amount) => api.post('/payments/create-intent', { amount }),
+};
+
+// Upload API
+export const uploadAPI = {
+  uploadMealImage: (file) => {
+    const formData = new FormData();
+    formData.append('image', file);
+    return api.post('/upload/meal-image', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
+};
+
 export default api;

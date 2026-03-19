@@ -30,7 +30,12 @@ const Cart         = lazy(() => import('./pages/Cart'));
 const Orders       = lazy(() => import('./pages/Orders'));
 const OrderDetail  = lazy(() => import('./pages/OrderDetail'));
 const Search       = lazy(() => import('./pages/Search'));
+const Profile      = lazy(() => import('./pages/Profile'));
 const EmployeeLogin = lazy(() => import('./pages/EmployeeLogin'));
+const AboutUs      = lazy(() => import('./pages/AboutUs'));
+const Contact      = lazy(() => import('./pages/Contact'));
+const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
+const TermsOfService = lazy(() => import('./pages/TermsOfService'));
 
 const PageLoader = () => (
   <div className="min-h-screen flex items-center justify-center bg-gray-50">
@@ -63,7 +68,10 @@ function App() {
                   <Route path="login" element={<Login />} />
                   <Route path="register" element={<Register />} />
                   <Route path="search" element={<Search />} />
-                  <Route path="employee/login" element={<EmployeeLogin />} />
+                  <Route path="about" element={<AboutUs />} />
+                  <Route path="contact" element={<Contact />} />
+                  <Route path="privacy" element={<PrivacyPolicy />} />
+                  <Route path="terms" element={<TermsOfService />} />
                   {/* Redirect old multi-shop routes to home */}
                   <Route path="shops" element={<Navigate to="/" replace />} />
                   <Route path="shops/:id" element={<Navigate to="/" replace />} />
@@ -72,12 +80,14 @@ function App() {
                     <Route path="cart" element={<Cart />} />
                     <Route path="orders" element={<Orders />} />
                     <Route path="orders/:id" element={<OrderDetail />} />
+                    <Route path="profile" element={<Profile />} />
                   </Route>
 
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Route>
 
                 {/* ── Employee Dashboard ── */}
+                <Route path="/employee/login" element={<EmployeeLogin />} />
                 <Route element={<DashboardRoute />}>
                   <Route path="/dashboard" element={<DashboardLayout />}>
                     {/* Manager & Chief */}

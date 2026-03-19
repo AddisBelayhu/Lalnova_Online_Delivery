@@ -268,6 +268,7 @@ model Order {
   paymentMethod     PaymentMethod @relation(fields: [paymentMethodId], references: [id])
   deliveryManId     Int?
   deliveryMan       Employee?     @relation("DeliveryManOrders", fields: [deliveryManId], references: [id])
+  stripePaymentId   String?
   orderMeals        OrderMeal[]
   tracking          OrderTracking[]
   createdAt         DateTime      @default(now())

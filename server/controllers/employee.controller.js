@@ -58,7 +58,10 @@ class EmployeeController {
   async addEmployee(req, res, next) {
     try {
       const { shopId } = req.params;
-      const { error, value } = employeeRegisterSchema.validate(req.body);
+
+      // Inject shopId into body before validation so schema doesn't require it from client
+      const bodyWithShop = { ...req.body, shopId: parseInt(shopId) };
+      const { error, value } = employeeRegisterSchema.validate(bodyWithShop);
       
       if (error) {
         return next(new AppError(error.details[0].message, 400));

@@ -67,7 +67,7 @@ export default function DashboardLayout() {
           <Store className="h-5 w-5 text-white" />
         </div>
         <div>
-          <p className="font-bold text-gray-900 text-sm">Delivery.PS</p>
+          <p className="font-bold text-gray-900 text-sm">LalNova Delivery</p>
           <p className="text-xs text-gray-500 capitalize">{role} Panel</p>
         </div>
       </div>

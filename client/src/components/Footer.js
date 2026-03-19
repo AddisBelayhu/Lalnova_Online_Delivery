@@ -14,7 +14,7 @@ const Footer = () => {
               <span className="ml-2 text-xl font-bold">Delivery.PS</span>
             </div>
             <p className="text-gray-300 mb-4">
-              Your trusted partner for food delivery in Palestine. Order from your favorite restaurants and get delicious food delivered to your doorstep.
+              We are deligted to serve you in food delivary with trusted hub. Order from your favorite food.
             </p>
             <div className="flex space-x-4">
               <a href="#" className="text-gray-400 hover:text-primary-400">

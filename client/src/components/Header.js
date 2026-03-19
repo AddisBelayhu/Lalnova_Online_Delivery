@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { useCart } from '../hooks/useCart';
-import { ShoppingCart, User, Search, Menu, X, LogOut, Store } from 'lucide-react';
+import { useCartContext } from '../context/CartContext';
+import { ShoppingCart, User, Search, Menu, X, LogOut, Store, Settings } from 'lucide-react';
 
 const Header = () => {
   const { user, isAuthenticated, logout } = useAuth();
-  const { cartCount } = useCart();
+  const { cartCount } = useCartContext();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -29,18 +29,27 @@ const Header = () => {
     setMobileOpen(false);
   };
 
-  if (isDashboard) return null; // Dashboard has its own layout
+  if (isDashboard) return null;
+
+  const NAV_LINKS = [
+    { label: 'Restaurants', to: '/' },
+    { label: 'About Us', to: '/about' },
+    { label: 'Contact', to: '/contact' },
+    { label: 'Privacy Policy', to: '/privacy' },
+    { label: 'Terms of Service', to: '/terms' },
+  ];
 
   return (
     <header className="bg-white shadow-sm border-b sticky top-0 z-40">
       <div className="max-w-5xl mx-auto px-4">
         <div className="flex items-center justify-between h-16 gap-4">
+
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2 flex-shrink-0">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center">
               <Store className="h-5 w-5 text-white" />
             </div>
-            <span className="font-bold text-gray-900 text-lg">Delivery.PS</span>
+            <span className="font-bold text-gray-900 text-lg">LalNova Delivery</span>
           </Link>
 
           {/* Search — desktop */}
@@ -57,7 +66,7 @@ const Header = () => {
             </div>
           </form>
 
-          {/* Nav — desktop */}
+          {/* Auth — desktop */}
           <nav className="hidden md:flex items-center gap-1">
             {isAuthenticated ? (
               <>
@@ -78,10 +87,10 @@ const Header = () => {
                     {user?.firstName}
                   </button>
                   <div className="absolute right-0 top-full mt-1 w-44 bg-white rounded-xl shadow-lg border border-gray-100 py-1 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all">
-                    <button
-                      onClick={handleLogout}
-                      className="flex items-center gap-2 w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
-                    >
+                    <Link to="/profile" className="flex items-center gap-2 w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                      <Settings className="h-4 w-4" /> My Profile
+                    </Link>
+                    <button onClick={handleLogout} className="flex items-center gap-2 w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
                       <LogOut className="h-4 w-4" /> Sign Out
                     </button>
                   </div>
@@ -117,6 +126,19 @@ const Header = () => {
           </div>
         </div>
 
+        {/* Nav links row — below main bar, desktop only */}
+        <div className="hidden md:flex items-center gap-1 border-t border-gray-100 py-1.5">
+          {NAV_LINKS.map(link => (
+            <Link
+              key={link.to}
+              to={link.to}
+              className="text-xs text-gray-500 hover:text-orange-600 px-3 py-1 rounded-lg hover:bg-orange-50 transition-colors whitespace-nowrap"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </div>
+
         {/* Mobile menu */}
         {mobileOpen && (
           <div className="md:hidden border-t border-gray-100 py-3 space-y-1">
@@ -136,6 +158,7 @@ const Header = () => {
               <>
                 <Link to="/orders" onClick={() => setMobileOpen(false)} className="block px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-lg">My Orders</Link>
                 <Link to="/cart" onClick={() => setMobileOpen(false)} className="block px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-lg">Cart ({cartCount})</Link>
+                <Link to="/profile" onClick={() => setMobileOpen(false)} className="block px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-lg">My Profile</Link>
                 <button onClick={handleLogout} className="block w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-lg">Sign Out</button>
               </>
             ) : (
@@ -144,6 +167,13 @@ const Header = () => {
                 <Link to="/register" onClick={() => setMobileOpen(false)} className="block px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 rounded-lg">Sign Up</Link>
               </>
             )}
+            <div className="border-t border-gray-100 mt-2 pt-2">
+              {NAV_LINKS.map(link => (
+                <Link key={link.to} to={link.to} onClick={() => setMobileOpen(false)} className="block px-3 py-2 text-xs text-gray-500 hover:bg-gray-50 rounded-lg">
+                  {link.label}
+                </Link>
+              ))}
+            </div>
           </div>
         )}
       </div>

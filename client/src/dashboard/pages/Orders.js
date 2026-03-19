@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from 'react-query';
-import { Search, Filter, ChevronDown, RefreshCw, User, Clock, DollarSign, ShoppingBag } from 'lucide-react';
+import { Search, ChevronDown, RefreshCw, User, Clock, DollarSign, ShoppingBag, CreditCard, Banknote } from 'lucide-react';
 import { orderAPI, employeeAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
@@ -55,6 +55,15 @@ function OrderCard({ order, deliveryEmployees, onStatusUpdate }) {
             {order.orderType === 'AT' && (
               <span className="text-xs bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full">Scheduled</span>
             )}
+            {order.paymentMethod?.method === 'CreditCard' ? (
+              <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full flex items-center gap-1">
+                <CreditCard className="h-3 w-3" /> Paid · Card
+              </span>
+            ) : (
+              <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full flex items-center gap-1">
+                <Banknote className="h-3 w-3" /> Cash
+              </span>
+            )}
           </div>
           <div className="flex items-center gap-4 text-xs text-gray-500">
             <span className="flex items-center gap-1">
@@ -98,7 +107,12 @@ function OrderCard({ order, deliveryEmployees, onStatusUpdate }) {
           {/* Payment */}
           <div className="flex items-center justify-between text-sm">
             <span className="text-gray-500">Payment</span>
-            <span className="font-medium">{order.paymentMethod?.method}</span>
+            <div className="text-right">
+              <span className="font-medium">{order.paymentMethod?.method}</span>
+              {order.stripePaymentId && (
+                <p className="text-xs text-gray-400 font-mono mt-0.5">{order.stripePaymentId}</p>
+              )}
+            </div>
           </div>
 
           {/* Assign delivery man (for Packaging status) */}
@@ -150,9 +164,10 @@ export default function Orders() {
   const shopId = user?.shopId;
   const qc = useQueryClient();
   const [filterStatus, setFilterStatus] = useState('');
+  const [filterPayment, setFilterPayment] = useState('');
   const [search, setSearch] = useState('');
 
-  const { data: ordersData, isLoading, refetch } = useQuery(
+  const { data: ordersData, isLoading, isError, error, refetch } = useQuery(
     ['shopOrders', shopId, filterStatus],
     () => orderAPI.getShopOrders(shopId, filterStatus ? { status: filterStatus } : {}),
     { enabled: !!shopId, refetchInterval: 20000 }
@@ -182,6 +197,8 @@ export default function Orders() {
   );
 
   const filtered = orders.filter(o => {
+    if (filterPayment === 'Card' && o.paymentMethod?.method !== 'CreditCard') return false;
+    if (filterPayment === 'Cash' && o.paymentMethod?.method !== 'Cash') return false;
     if (!search) return true;
     const q = search.toLowerCase();
     return (
@@ -197,6 +214,18 @@ export default function Orders() {
 
   return (
     <div className="space-y-6">
+      {/* Error state */}
+      {isError && (
+        <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-700">
+          Failed to load orders: {error?.response?.data?.message || error?.message || 'Unknown error'}
+          {' '}(shopId: {shopId ?? 'undefined'})
+        </div>
+      )}
+      {!shopId && !isLoading && (
+        <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 text-sm text-yellow-700">
+          No shop assigned to your account. Please log out and log in again.
+        </div>
+      )}
       {/* Toolbar */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
@@ -243,6 +272,31 @@ export default function Orders() {
             {s && (
               <span className="ml-1.5 bg-white/30 rounded-full px-1.5 text-xs">
                 {orders.filter(o => o.status?.status === s).length}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+
+      {/* Payment filter pills */}
+      <div className="flex gap-2">
+        {[['', 'All Payments'], ['Card', 'Card (Paid)'], ['Cash', 'Cash']].map(([val, label]) => (
+          <button
+            key={val}
+            onClick={() => setFilterPayment(val)}
+            className={clsx(
+              'text-xs px-3 py-1.5 rounded-full border font-medium transition-all flex items-center gap-1',
+              filterPayment === val
+                ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white border-transparent'
+                : 'border-gray-200 text-gray-600 hover:border-blue-300'
+            )}
+          >
+            {val === 'Card' && <CreditCard className="h-3 w-3" />}
+            {val === 'Cash' && <Banknote className="h-3 w-3" />}
+            {label}
+            {val && (
+              <span className="ml-1 bg-white/30 rounded-full px-1.5">
+                {orders.filter(o => val === 'Card' ? o.paymentMethod?.method === 'CreditCard' : o.paymentMethod?.method === 'Cash').length}
               </span>
             )}
           </button>

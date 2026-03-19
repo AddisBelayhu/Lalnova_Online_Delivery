@@ -245,8 +245,9 @@ class ShopController {
 
       const where = { shopId: parseInt(shopId) };
       
-      // Only filter available meals for public (unauthenticated) requests
-      if (!req.user) {
+      // Only show available meals to customers; employees see all
+      const isEmployee = req.user && req.user.role !== 'customer';
+      if (!isEmployee) {
         where.isAvailable = true;
       }
       

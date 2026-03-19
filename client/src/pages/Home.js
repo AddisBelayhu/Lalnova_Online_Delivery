@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useQuery } from 'react-query';
-import { Search, Clock, MapPin, Phone, Star, Plus, Minus, ShoppingCart, ChevronRight } from 'lucide-react';
-import { shopAPI } from '../services/api';
-import { useCart } from '../hooks/useCart';
+import { useQuery, useMutation, useQueryClient } from 'react-query';
+import { Search, Clock, MapPin, Phone, Star, Plus, Minus, ShoppingCart, ChevronRight, Heart } from 'lucide-react';
+import { shopAPI, customerAPI } from '../services/api';
+import { useCartContext } from '../context/CartContext';
 import { useDebounce } from '../hooks/useDebounce';
 import { useAuth } from '../context/AuthContext';
 
@@ -13,9 +13,11 @@ const SHOP_ID = 1;
 const Home = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { cart, addToCart, removeFromCart, cartCount, cartTotal } = useCart();
+  const qc = useQueryClient();
+  const { cart, addToCart, removeFromCart, cartCount, cartTotal } = useCartContext();
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState(null);
+  const [expandedDescriptions, setExpandedDescriptions] = useState({});
   const debouncedSearch = useDebounce(search, 300);
 
   const { data: shopData } = useQuery(
@@ -32,6 +34,23 @@ const Home = () => {
 
   const shop = shopData?.data?.data;
   const allMeals = mealsData?.data?.data || [];
+
+  // Favorites — only fetch when logged in
+  const { data: favsData } = useQuery(
+    'customerFavorites',
+    customerAPI.getFavorites,
+    { enabled: !!user, staleTime: 2 * 60 * 1000 }
+  );
+  const favMealIds = new Set((favsData?.data?.data || []).map(f => f.meal?.id));
+
+  const toggleFav = useMutation(
+    (meal) => favMealIds.has(meal.id)
+      ? customerAPI.removeFromFavorites(meal.id)
+      : customerAPI.addToFavorites({ mealId: meal.id }),
+    {
+      onSuccess: () => qc.invalidateQueries('customerFavorites'),
+    }
+  );
 
   // Derive categories from meals
   const categories = React.useMemo(() => {
@@ -60,7 +79,6 @@ const Home = () => {
             <img src={shop.image} alt={shop?.name} className="w-24 h-24 rounded-2xl object-cover mx-auto mb-4 shadow-lg" />
           )}
           <h1 className="text-4xl md:text-5xl font-bold mb-3">{shop?.name || 'Our Restaurant'}</h1>
-          <p className="text-orange-100 text-lg mb-2">{shop?.category?.name}</p>
           <div className="flex items-center justify-center gap-6 text-sm text-orange-100 mb-8">
             {shop?.address && (
               <span className="flex items-center gap-1"><MapPin className="h-4 w-4" />{shop.address}</span>
@@ -177,17 +195,45 @@ const Home = () => {
                   <div className="flex-1 p-5">
                     <div className="flex items-start justify-between mb-1.5">
                       <h3 className="font-bold text-gray-900 text-base">{meal.name}</h3>
-                      {meal.discountValue > 0 && (
-                        <span className="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-full ml-2 flex-shrink-0">
-                          -{meal.discountValue}$
-                        </span>
-                      )}
+                      <div className="flex items-center gap-1.5 ml-2 flex-shrink-0">
+                        {meal.discountValue > 0 && (
+                          <span className="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-full">
+                            -{meal.discountValue}$
+                          </span>
+                        )}
+                        {user && (
+                          <button
+                            onClick={() => toggleFav.mutate(meal)}
+                            className="p-1 rounded-full hover:bg-red-50 transition-colors"
+                          >
+                            <Heart className={`h-4 w-4 ${favMealIds.has(meal.id) ? 'text-red-500 fill-current' : 'text-gray-300'}`} />
+                          </button>
+                        )}
+                      </div>
                     </div>
-                    <p className="text-sm text-gray-500 mb-3 line-clamp-2">{meal.description}</p>
+                    {meal.description && (
+                      <div className="mb-3">
+                        <p className={`text-sm text-gray-500 ${expandedDescriptions[meal.id] ? '' : 'line-clamp-2'}`}>
+                          {meal.description}
+                        </p>
+                        {meal.description.length > 80 && (
+                          <button
+                            onClick={() => setExpandedDescriptions(prev => ({ ...prev, [meal.id]: !prev[meal.id] }))}
+                            className="text-xs text-orange-500 hover:text-orange-600 font-medium mt-0.5"
+                          >
+                            {expandedDescriptions[meal.id] ? 'Show less' : 'Read more'}
+                          </button>
+                        )}
+                      </div>
+                    )}
                     <div className="flex items-center gap-4 text-xs text-gray-400 mb-4">
                       <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{meal.preparationTime} min</span>
-                      {meal.averageRating > 0 && (
-                        <span className="flex items-center gap-1"><Star className="h-3.5 w-3.5 text-yellow-400 fill-current" />{meal.averageRating}</span>
+                      {meal.accumulativeRank > 0 && (
+                        <span className="flex items-center gap-1">
+                          <Star className="h-3.5 w-3.5 text-yellow-400 fill-current" />
+                          {meal.accumulativeRank.toFixed(1)}
+                          {meal.rankCounter > 0 && <span className="text-gray-300">({meal.rankCounter})</span>}
+                        </span>
                       )}
                     </div>
                     <div className="flex items-center justify-between">
@@ -228,9 +274,9 @@ const Home = () => {
 
       {/* Floating cart button — only for logged-in customers */}
       {cartCount > 0 && user && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[9999]">
           <button
-            onClick={() => user ? navigate('/cart') : navigate('/login')}
+            onClick={() => navigate('/cart')}
             className="flex items-center gap-3 bg-gradient-to-r from-orange-500 to-red-500 text-white px-6 py-3.5 rounded-2xl shadow-2xl hover:opacity-90 transition-opacity"
           >
             <ShoppingCart className="h-5 w-5" />

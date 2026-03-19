@@ -12,14 +12,16 @@ import {
   Eye
 } from 'lucide-react';
 import { orderAPI } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 
 const Orders = () => {
   const [selectedStatus, setSelectedStatus] = useState('');
+  const { user } = useAuth();
 
   const { data: orders, isLoading } = useQuery(
-    ['customerOrders', selectedStatus],
+    ['customerOrders', user?.id, selectedStatus],
     () => orderAPI.getOrders(selectedStatus ? { status: selectedStatus } : {}),
-    { enabled: true }
+    { enabled: !!user?.id, refetchInterval: 30000 }
   );
 
   const getStatusColor = (status) => {
@@ -122,7 +124,7 @@ const Orders = () => {
                 onClick={() => setSelectedStatus(status.value)}
                 className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
                   selectedStatus === status.value
-                    ? 'bg-primary-600 text-white'
+                    ? 'bg-gradient-to-r from-orange-500 to-red-500 text-white'
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                 }`}
               >
@@ -141,10 +143,10 @@ const Orders = () => {
             <h3 className="text-lg font-medium text-gray-900 mb-2">No orders found</h3>
             <p className="text-gray-600 mb-8">Start by ordering some delicious food!</p>
             <Link
-              to="/shops"
-              className="bg-primary-600 text-white px-6 py-3 rounded-lg hover:bg-primary-700"
+              to="/"
+              className="bg-gradient-to-r from-orange-500 to-red-500 text-white px-6 py-3 rounded-xl hover:opacity-90 font-medium"
             >
-              Browse Restaurants
+              Order Now
             </Link>
           </div>
         ) : (
@@ -178,8 +180,8 @@ const Orders = () => {
                       </Link>
                       {order.status?.status === 'OnDelivery' && (
                         <Link
-                          to={`/orders/${order.id}/track`}
-                          className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700"
+                          to={`/orders/${order.id}`}
+                          className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-gradient-to-r from-orange-500 to-red-500 hover:opacity-90"
                         >
                           <MapPin className="h-4 w-4 mr-1" />
                           Track Order

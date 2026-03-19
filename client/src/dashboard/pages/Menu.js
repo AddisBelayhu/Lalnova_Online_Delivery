@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from 'react-query';
 import { Plus, Search, Edit2, ToggleLeft, ToggleRight, X, Star, Image as ImageIcon } from 'lucide-react';
-import { shopAPI } from '../../services/api';
+import { shopAPI, uploadAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
 import clsx from 'clsx';
@@ -49,15 +49,28 @@ function MealModal({ meal, shopId, onClose }) {
     return Object.values(cats);
   }, [mealsData]);
 
-  const handleImageFile = (e) => {
+  const [imageUploading, setImageUploading] = useState(false);
+
+  const handleImageFile = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      setImagePreview(ev.target.result);
-      setForm(f => ({ ...f, image: ev.target.result }));
-    };
-    reader.readAsDataURL(file);
+    // Show local preview immediately
+    const localUrl = URL.createObjectURL(file);
+    setImagePreview(localUrl);
+    // Upload to server
+    setImageUploading(true);
+    try {
+      const res = await uploadAPI.uploadMealImage(file);
+      const serverUrl = `http://localhost:5000${res.data.data.url}`;
+      setForm(f => ({ ...f, image: serverUrl }));
+      setImagePreview(serverUrl);
+    } catch (err) {
+      toast.error('Image upload failed');
+      setImagePreview('');
+      setForm(f => ({ ...f, image: '' }));
+    } finally {
+      setImageUploading(false);
+    }
   };
 
   const save = useMutation(
@@ -139,10 +152,10 @@ function MealModal({ meal, shopId, onClose }) {
                 }}
                 className="flex-1 text-sm border border-gray-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-orange-400"
               />
-              <label className="flex items-center gap-1.5 px-3 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-600 hover:bg-gray-50 cursor-pointer whitespace-nowrap">
+              <label className={`flex items-center gap-1.5 px-3 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-600 hover:bg-gray-50 cursor-pointer whitespace-nowrap ${imageUploading ? 'opacity-50 pointer-events-none' : ''}`}>
                 <ImageIcon className="h-4 w-4" />
-                Browse
-                <input type="file" accept="image/*" className="hidden" onChange={handleImageFile} />
+                {imageUploading ? 'Uploading...' : 'Browse'}
+                <input type="file" accept="image/*" className="hidden" onChange={handleImageFile} disabled={imageUploading} />
               </label>
             </div>
           </div>
@@ -220,10 +233,10 @@ function MealModal({ meal, shopId, onClose }) {
             </button>
             <button
               type="submit"
-              disabled={save.isLoading}
+              disabled={save.isLoading || imageUploading}
               className="flex-1 py-2.5 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-xl text-sm font-medium hover:opacity-90 disabled:opacity-50"
             >
-              {save.isLoading ? 'Saving...' : isEdit ? 'Save Changes' : 'Add Meal'}
+              {imageUploading ? 'Uploading image...' : save.isLoading ? 'Saving...' : isEdit ? 'Save Changes' : 'Add Meal'}
             </button>
           </div>
         </form>

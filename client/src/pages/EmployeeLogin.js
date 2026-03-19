@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link, useNavigate, useLocation, Navigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Eye, EyeOff, User, Lock, Store } from 'lucide-react';
 
@@ -10,10 +10,15 @@ const EmployeeLogin = () => {
 
   const { login, isAuthenticated, user, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
-  const from = location.state?.from?.pathname || '/dashboard';
 
-  // Already logged in as employee → go to dashboard
+  // Redirect once auth state confirms employee is logged in
+  useEffect(() => {
+    if (!authLoading && isAuthenticated && user && user.role?.toLowerCase() !== 'customer') {
+      navigate('/dashboard', { replace: true });
+    }
+  }, [isAuthenticated, user, authLoading, navigate]);
+
+  // Already logged in as employee
   if (!authLoading && isAuthenticated && user?.role?.toLowerCase() !== 'customer') {
     return <Navigate to="/dashboard" replace />;
   }
@@ -31,7 +36,7 @@ const EmployeeLogin = () => {
 
     try {
       await login(formData, true);
-      navigate(from, { replace: true });
+      // navigation handled by useEffect watching isAuthenticated
     } catch (error) {
       // Error is already handled by the auth context
     } finally {
@@ -45,10 +50,10 @@ const EmployeeLogin = () => {
         <div>
           <div className="flex justify-center">
             <div className="flex items-center">
-              <div className="bg-primary-600 rounded-lg p-2">
+              <div className="bg-gradient-to-br from-orange-500 to-red-600 rounded-lg p-2">
                 <Store className="h-8 w-8 text-white" />
               </div>
-              <span className="ml-3 text-2xl font-bold text-gray-900">Delivery.PS</span>
+              <span className="ml-3 text-2xl font-bold text-gray-900">LalNova Delivery</span>
             </div>
           </div>
           <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">

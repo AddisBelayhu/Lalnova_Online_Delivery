@@ -2,10 +2,10 @@ import React from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-// Only employees (non-customers) can access the dashboard
 export default function DashboardRoute() {
   const { isAuthenticated, user, isLoading } = useAuth();
 
+  // Always wait for auth to resolve before making routing decisions
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
@@ -14,10 +14,14 @@ export default function DashboardRoute() {
     );
   }
 
-  if (!isAuthenticated || !user) return <Navigate to="/employee/login" replace />;
+  if (!isAuthenticated || !user) {
+    return <Navigate to="/employee/login" replace />;
+  }
 
   // Customers cannot access dashboard
-  if (!user.role || user.role.toLowerCase() === 'customer') return <Navigate to="/" replace />;
+  if (user.role?.toLowerCase() === 'customer') {
+    return <Navigate to="/" replace />;
+  }
 
   return <Outlet />;
 }

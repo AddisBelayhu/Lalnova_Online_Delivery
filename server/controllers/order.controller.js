@@ -15,7 +15,7 @@ class OrderController {
         return next(new AppError(error.details[0].message, 400));
       }
 
-      const { items, orderType, scheduledTime, paymentMethod, address, ...orderData } = value;
+      const { items, orderType, scheduledTime, paymentMethod, address, stripePaymentId, ...orderData } = value;
       const customerId = req.user.id;
 
       // Get customer details for blacklist check
@@ -115,6 +115,7 @@ class OrderController {
           startPreparationTime: scheduling.startTime,
           totalPreparationTime: scheduling.totalTime,
           isUrgent: scheduling.isUrgent,
+          ...(stripePaymentId && { stripePaymentId }),
           orderMeals: {
             create: orderItems.map(item => ({
               mealId: item.mealId,
@@ -170,7 +171,7 @@ class OrderController {
       const { shopId } = req.params;
       const { status, date } = req.query;
 
-      const where = { shopId };
+      const where = { shopId: parseInt(shopId) };
       
       if (status) {
         const statusRecord = await prisma.orderStatus.findUnique({

@@ -29,7 +29,8 @@ const orderSchema = Joi.object({
     'any.required': 'Delivery address is required'
   }),
   latitude: Joi.number().optional(),
-  longitude: Joi.number().optional()
+  longitude: Joi.number().optional(),
+  stripePaymentId: Joi.string().optional()
 });
 
 const orderStatusUpdateSchema = Joi.object({

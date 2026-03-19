@@ -31,10 +31,16 @@ const Login = () => {
     setIsLoading(true);
 
     try {
-      await login(formData, isEmployee);
-      navigate(from, { replace: true });
+      const result = await login(formData, isEmployee);
+      const role = result?.data?.user?.role?.toLowerCase();
+      // Employees go to dashboard, customers go back to where they came from
+      if (isEmployee || (role && role !== 'customer')) {
+        navigate('/dashboard', { replace: true });
+      } else {
+        navigate(from && from !== '/login' ? from : '/', { replace: true });
+      }
     } catch (error) {
-      // Error is already handled by the auth context
+      // Error handled by auth context
     } finally {
       setIsLoading(false);
     }
@@ -49,7 +55,7 @@ const Login = () => {
               <div className="bg-primary-600 rounded-lg p-2">
                 <User className="h-8 w-8 text-white" />
               </div>
-              <span className="ml-3 text-2xl font-bold text-gray-900">Delivery.PS</span>
+              <span className="ml-3 text-2xl font-bold text-gray-900">LalNova Delivery</span>
             </div>
           </div>
           <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
@@ -166,7 +172,7 @@ const Login = () => {
             <button
               type="submit"
               disabled={isLoading}
-              className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-gradient-to-r from-orange-500 to-red-500 hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isLoading ? (
                 <div className="flex items-center">
