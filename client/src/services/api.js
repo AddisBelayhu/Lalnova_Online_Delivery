@@ -32,12 +32,16 @@ api.interceptors.response.use(
   },
   (error) => {
     if (error.response?.status === 401) {
+      const hadToken = !!localStorage.getItem('token');
       localStorage.removeItem('token');
-      // Redirect employees to employee login, customers to customer login
-      const path = window.location.pathname.startsWith('/dashboard')
-        ? '/employee/login'
-        : '/login';
-      window.location.href = path;
+      // Only redirect if the user had a valid session that expired.
+      // Do NOT redirect on login attempts (no token = just a failed login).
+      if (hadToken) {
+        const path = window.location.pathname.startsWith('/dashboard')
+          ? '/employee/login'
+          : '/login';
+        window.location.href = path;
+      }
     }
     return Promise.reject(error);
   }
@@ -110,6 +114,14 @@ export const trackingAPI = {
 export const paymentAPI = {
   getConfig: () => api.get('/payments/config'),
   createIntent: (amount) => api.post('/payments/create-intent', { amount }),
+};
+
+// Contact API
+export const contactAPI = {
+  send: (data) => api.post('/contact', data),
+  getAll: () => api.get('/contact'),
+  markRead: (id) => api.patch(`/contact/${id}/read`),
+  delete: (id) => api.delete(`/contact/${id}`),
 };
 
 // Upload API

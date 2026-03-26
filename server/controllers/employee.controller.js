@@ -119,10 +119,19 @@ class EmployeeController {
   async updateEmployee(req, res, next) {
     try {
       const { shopId, employeeId } = req.params;
-      const { jobTitleId, ...updateData } = req.body;
+
+      // Pick only safe scalar fields — ignore nested relations sent from client
+      const {
+        firstName, secondName, thirdName, lastName,
+        nationalId, email, phone, mobile, address,
+        age, gender, socialStatus, username, password,
+        jobTitleId
+      } = req.body;
+
+      const userRole = req.user.jobTitle?.title?.toLowerCase();
 
       // Check if user is manager of this shop
-      if (req.user.role === 'manager' && req.user.shopId !== parseInt(shopId)) {
+      if (userRole === 'manager' && req.user.shopId !== parseInt(shopId)) {
         return next(new AppError('You can only update employees in your own shop', 403));
       }
 
@@ -138,20 +147,32 @@ class EmployeeController {
         return next(new AppError('Employee not found in this shop', 404));
       }
 
-      // Hash password if provided
-      if (updateData.password) {
-        updateData.password = await bcrypt.hash(updateData.password, 12);
+      // Build update payload with only defined fields
+      const updateData = {};
+      if (firstName   !== undefined) updateData.firstName   = firstName;
+      if (secondName  !== undefined) updateData.secondName  = secondName;
+      if (thirdName   !== undefined) updateData.thirdName   = thirdName;
+      if (lastName    !== undefined) updateData.lastName    = lastName;
+      if (nationalId  !== undefined) updateData.nationalId  = nationalId;
+      if (email       !== undefined) updateData.email       = email;
+      if (phone       !== undefined) updateData.phone       = phone;
+      if (mobile      !== undefined) updateData.mobile      = mobile;
+      if (address     !== undefined) updateData.address     = address;
+      if (age         !== undefined) updateData.age         = age;
+      if (gender      !== undefined) updateData.gender      = gender;
+      if (socialStatus!== undefined) updateData.socialStatus= socialStatus;
+      if (username    !== undefined) updateData.username    = username;
+      if (jobTitleId  !== undefined) updateData.jobTitleId  = parseInt(jobTitleId);
+
+      // Hash password only if provided and non-empty
+      if (password) {
+        updateData.password = await bcrypt.hash(password, 12);
       }
 
       const updatedEmployee = await prisma.employee.update({
         where: { id: parseInt(employeeId) },
-        data: {
-          ...updateData,
-          ...(jobTitleId && { jobTitleId: parseInt(jobTitleId) })
-        },
-        include: {
-          jobTitle: true
-        }
+        data: updateData,
+        include: { jobTitle: true }
       });
 
       res.json({

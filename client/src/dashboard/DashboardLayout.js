@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, ShoppingBag, Users, UtensilsCrossed,
-  Truck, LogOut, Menu, X, ChevronDown, Bell, Store
+  Truck, LogOut, Menu, X, Bell, Store, MessageSquare, ShieldCheck
 } from 'lucide-react';
+import { useQuery } from 'react-query';
+import { contactAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import clsx from 'clsx';
 
@@ -13,6 +15,8 @@ const navByRole = {
     { label: 'Orders',     icon: ShoppingBag,     to: '/dashboard/orders' },
     { label: 'Menu',       icon: UtensilsCrossed, to: '/dashboard/menu' },
     { label: 'Employees',  icon: Users,           to: '/dashboard/employees' },
+    { label: 'Messages',   icon: MessageSquare,   to: '/dashboard/messages' },
+    { label: 'Roles',      icon: ShieldCheck,     to: '/dashboard/roles' },
     { label: 'Shop',       icon: Store,           to: '/dashboard/shop' },
   ],
   chief: [
@@ -34,6 +38,13 @@ export default function DashboardLayout() {
   const role = user?.role?.toLowerCase() || 'manager';
   const nav = navByRole[role] || navByRole.manager;
 
+  const { data: msgData } = useQuery(
+    ['contactMessages'],
+    () => contactAPI.getAll(),
+    { enabled: !!user && role === 'manager', refetchInterval: 60000 }
+  );
+  const unreadCount = (msgData?.data?.data || []).filter(m => !m.isRead).length;
+
   const handleLogout = async () => {
     await logout();
     navigate('/employee/login');
@@ -42,6 +53,7 @@ export default function DashboardLayout() {
   const NavLink = ({ item }) => {
     const active = location.pathname === item.to ||
       (item.to !== '/dashboard' && location.pathname.startsWith(item.to));
+    const badge = item.to === '/dashboard/messages' && unreadCount > 0 ? unreadCount : null;
     return (
       <Link
         to={item.to}
@@ -54,7 +66,12 @@ export default function DashboardLayout() {
         )}
       >
         <item.icon className="h-5 w-5 flex-shrink-0" />
-        {item.label}
+        <span className="flex-1">{item.label}</span>
+        {badge && (
+          <span className="bg-orange-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-bold">
+            {badge > 9 ? '9+' : badge}
+          </span>
+        )}
       </Link>
     );
   };

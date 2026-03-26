@@ -317,6 +317,17 @@ model Review {
   updatedAt   DateTime @updatedAt
 }
 
+model ContactMessage {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String
+  phone     String?
+  subject   String
+  message   String   @db.Text
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
 enum Gender {
   MALE
   FEMALE

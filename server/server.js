@@ -14,6 +14,7 @@ const employeeRoutes = require('./routes/employee.routes');
 const trackingRoutes = require('./routes/tracking.routes');
 const uploadRoutes = require('./routes/upload.routes');
 const paymentRoutes = require('./routes/payment.routes');
+const contactRoutes = require('./routes/contact.routes');
 
 const { PrismaClient } = require('@prisma/client');
 const errorHandler = require('./middleware/errorHandler');
@@ -57,6 +58,7 @@ app.use('/api/employees', employeeRoutes);
 app.use('/api/tracking', trackingRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/payments', paymentRoutes);
+app.use('/api/contact', contactRoutes);
 
 // Health check
 app.get('/health', (req, res) => {

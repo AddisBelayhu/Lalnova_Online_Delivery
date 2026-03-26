@@ -172,27 +172,6 @@ const OrderDetail = () => {
           <div className="p-6">
             {activeTab === 'details' && (
               <div className="space-y-6">
-                {/* Restaurant Info */}
-                {orderData?.shop && (
-                  <div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-4">Restaurant</h3>
-                    <div className="flex items-start gap-4">
-                      <div className="w-16 h-16 bg-gray-200 rounded-lg flex-shrink-0">
-                        <img
-                          src={orderData.shop.image || '/api/placeholder/64/64'}
-                          alt={orderData.shop.name}
-                          className="w-full h-full object-cover rounded-lg"
-                        />
-                      </div>
-                      <div className="flex-1">
-                        <h4 className="font-semibold text-gray-900">{orderData.shop.name}</h4>
-                        <p className="text-gray-600">{orderData.shop.address}</p>
-                        <p className="text-gray-600">{orderData.shop.phone}</p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
                 {/* Order Items */}
                 <div>
                   <h3 className="text-lg font-semibold text-gray-900 mb-4">Order Items</h3>

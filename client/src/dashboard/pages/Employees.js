@@ -4,7 +4,6 @@ import { Plus, Search, Edit2, Trash2, X, User, Phone, Mail, Briefcase } from 'lu
 import { employeeAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
-import clsx from 'clsx';
 
 const EMPTY_EMP = {
   firstName: '', lastName: '', nationalId: '', email: '',
@@ -182,14 +181,6 @@ export default function Employees() {
     `${e.firstName} ${e.lastName} ${e.username} ${e.jobTitle?.title}`.toLowerCase().includes(search.toLowerCase())
   );
 
-  // Group by job title
-  const grouped = employees.reduce((acc, emp) => {
-    const title = emp.jobTitle?.title || 'Other';
-    if (!acc[title]) acc[title] = [];
-    acc[title].push(emp);
-    return acc;
-  }, {});
-
   return (
     <div className="space-y-6">
       {/* Toolbar */}
@@ -213,70 +204,72 @@ export default function Employees() {
       </div>
 
       {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {[...Array(4)].map((_, i) => (
-            <div key={i} className="bg-white rounded-2xl h-28 animate-pulse border border-gray-100" />
+        <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+          {[...Array(5)].map((_, i) => (
+            <div key={i} className="h-14 animate-pulse border-b border-gray-50 bg-gray-50/50" />
           ))}
         </div>
       ) : (
-        Object.entries(grouped).map(([title, emps]) => (
-          <div key={title}>
-            <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">
-              {title} ({emps.length})
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {emps.map(emp => (
-                <div key={emp.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-                  <div className="flex items-start gap-4">
-                    <div className="w-11 h-11 rounded-full bg-gradient-to-br from-orange-400 to-red-500 flex items-center justify-center text-white font-bold flex-shrink-0">
-                      {emp.firstName[0]}{emp.lastName[0]}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <p className="font-semibold text-gray-900">{emp.firstName} {emp.lastName}</p>
-                          <span className="inline-block text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full mt-0.5">
-                            {emp.jobTitle?.title}
-                          </span>
-                        </div>
-                        <div className="flex gap-1">
-                          <button
-                            onClick={() => setModal(emp)}
-                            className="p-1.5 hover:bg-orange-50 rounded-lg text-gray-400 hover:text-orange-500"
-                          >
-                            <Edit2 className="h-4 w-4" />
-                          </button>
-                          <button
-                            onClick={() => setDeleteTarget(emp)}
-                            className="p-1.5 hover:bg-red-50 rounded-lg text-gray-400 hover:text-red-500"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </div>
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="bg-gray-50 border-b border-gray-100">
+                <th className="text-left px-5 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">User Name</th>
+                <th className="text-left px-5 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Role</th>
+                <th className="text-left px-5 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Phone</th>
+                <th className="text-left px-5 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wide hidden md:table-cell">Email</th>
+                <th className="px-5 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wide text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-50">
+              {employees.map(emp => (
+                <tr key={emp.id} className="hover:bg-orange-50/30 transition-colors">
+                  <td className="px-5 py-3.5">
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-full bg-gradient-to-br from-orange-400 to-red-500 flex items-center justify-center text-white font-bold text-xs flex-shrink-0">
+                        {emp.firstName[0]}{emp.lastName[0]}
                       </div>
-                      <div className="mt-2 space-y-1">
-                        <div className="flex items-center gap-2 text-xs text-gray-500">
-                          <Mail className="h-3 w-3" />{emp.email}
-                        </div>
-                        <div className="flex items-center gap-2 text-xs text-gray-500">
-                          <Phone className="h-3 w-3" />{emp.phone}
-                        </div>
+                      <div>
+                        <p className="font-medium text-gray-900">{emp.firstName} {emp.lastName}</p>
+                        <p className="text-xs text-gray-400">@{emp.username}</p>
                       </div>
-                      {/* Active orders badge */}
-                      {emp.assignedOrders?.length > 0 && (
-                        <div className="mt-2">
-                          <span className="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full">
-                            {emp.assignedOrders.length} active order{emp.assignedOrders.length > 1 ? 's' : ''}
-                          </span>
-                        </div>
-                      )}
                     </div>
-                  </div>
-                </div>
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <span className="inline-block text-xs bg-orange-100 text-orange-700 px-2.5 py-1 rounded-full font-medium">
+                      {emp.jobTitle?.title}
+                    </span>
+                    {emp.assignedOrders?.length > 0 && (
+                      <span className="ml-2 text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full">
+                        {emp.assignedOrders.length} order{emp.assignedOrders.length > 1 ? 's' : ''}
+                      </span>
+                    )}
+                  </td>
+                  <td className="px-5 py-3.5 text-gray-600">{emp.phone}</td>
+                  <td className="px-5 py-3.5 text-gray-500 hidden md:table-cell">{emp.email}</td>
+                  <td className="px-5 py-3.5 text-right">
+                    <div className="flex items-center justify-end gap-1">
+                      <button
+                        onClick={() => setModal(emp)}
+                        className="p-1.5 hover:bg-orange-50 rounded-lg text-gray-400 hover:text-orange-500 transition-colors"
+                        title="Edit"
+                      >
+                        <Edit2 className="h-4 w-4" />
+                      </button>
+                      <button
+                        onClick={() => setDeleteTarget(emp)}
+                        className="p-1.5 hover:bg-red-50 rounded-lg text-gray-400 hover:text-red-500 transition-colors"
+                        title="Delete"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
               ))}
-            </div>
-          </div>
-        ))
+            </tbody>
+          </table>
+        </div>
       )}
 
       {!isLoading && employees.length === 0 && (

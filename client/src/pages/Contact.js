@@ -1,20 +1,30 @@
 import { useState } from 'react';
 import { Mail, Phone, MapPin, Clock, Send } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { contactAPI } from '../services/api';
 
 export default function Contact() {
-  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', subject: '', message: '' });
+  const [sending, setSending] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    toast.success('Message sent! We\'ll get back to you within 24 hours.');
-    setForm({ name: '', email: '', subject: '', message: '' });
+    setSending(true);
+    try {
+      await contactAPI.send(form);
+      toast.success("Message sent! We'll get back to you within 24 hours.");
+      setForm({ name: '', email: '', phone: '', subject: '', message: '' });
+    } catch {
+      toast.error('Failed to send message. Please try again.');
+    } finally {
+      setSending(false);
+    }
   };
 
   const info = [
-    { icon: Mail, label: 'Email', value: 'support@lalnova.com' },
-    { icon: Phone, label: 'Phone', value: '+251 911 234 567' },
-    { icon: MapPin, label: 'Address', value: 'Bole Road, Addis Ababa, Ethiopia' },
+    { icon: Mail,  label: 'Email',         value: 'support@lalnova.com' },
+    { icon: Phone, label: 'Phone',         value: '+251 911 234 567' },
+    { icon: MapPin,label: 'Address',       value: 'Bole Road, Addis Ababa, Ethiopia' },
     { icon: Clock, label: 'Support Hours', value: 'Mon–Sat, 8am – 10pm' },
   ];
 
@@ -49,6 +59,7 @@ export default function Contact() {
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
           <h2 className="text-xl font-bold text-gray-900 mb-6">Send a Message</h2>
           <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Name + Email */}
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
@@ -72,16 +83,32 @@ export default function Contact() {
                 />
               </div>
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Subject</label>
-              <input
-                required
-                value={form.subject}
-                onChange={e => setForm({ ...form, subject: e.target.value })}
-                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
-                placeholder="How can we help?"
-              />
+
+            {/* Phone + Subject */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                <input
+                  type="tel"
+                  value={form.phone}
+                  onChange={e => setForm({ ...form, phone: e.target.value })}
+                  className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
+                  placeholder="+251 9xx xxx xxx"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Subject</label>
+                <input
+                  required
+                  value={form.subject}
+                  onChange={e => setForm({ ...form, subject: e.target.value })}
+                  className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
+                  placeholder="How can we help?"
+                />
+              </div>
             </div>
+
+            {/* Message */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Message</label>
               <textarea
@@ -93,11 +120,13 @@ export default function Contact() {
                 placeholder="Tell us more..."
               />
             </div>
+
             <button
               type="submit"
-              className="w-full bg-gradient-to-r from-orange-500 to-red-500 text-white py-3 rounded-xl font-medium hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
+              disabled={sending}
+              className="w-full bg-gradient-to-r from-orange-500 to-red-500 text-white py-3 rounded-xl font-medium hover:opacity-90 transition-opacity flex items-center justify-center gap-2 disabled:opacity-60"
             >
-              <Send className="h-4 w-4" /> Send Message
+              <Send className="h-4 w-4" /> {sending ? 'Sending...' : 'Send Message'}
             </button>
           </form>
         </div>

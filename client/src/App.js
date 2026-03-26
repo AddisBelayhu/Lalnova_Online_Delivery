@@ -21,6 +21,8 @@ const Menu               = lazy(() => import('./dashboard/pages/Menu'));
 const Employees          = lazy(() => import('./dashboard/pages/Employees'));
 const ShopSettings       = lazy(() => import('./dashboard/pages/ShopSettings'));
 const DeliveryDashboard  = lazy(() => import('./dashboard/pages/DeliveryDashboard'));
+const Messages           = lazy(() => import('./dashboard/pages/Messages'));
+const Roles              = lazy(() => import('./dashboard/pages/Roles'));
 
 // Customer Pages - Lazy loaded
 const Home         = lazy(() => import('./pages/Home'));
@@ -97,6 +99,8 @@ function App() {
                     {/* Manager only */}
                     <Route path="employees" element={<Employees />} />
                     <Route path="shop" element={<ShopSettings />} />
+                    <Route path="messages" element={<Messages />} />
+                    <Route path="roles" element={<Roles />} />
                     {/* Delivery man */}
                     <Route path="deliveries" element={<DeliveryDashboard />} />
                   </Route>

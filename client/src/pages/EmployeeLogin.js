@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useNavigate, Navigate } from 'react-router-dom';
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Eye, EyeOff, User, Lock, Store } from 'lucide-react';
 
@@ -10,18 +10,6 @@ const EmployeeLogin = () => {
 
   const { login, isAuthenticated, user, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
-
-  // Redirect once auth state confirms employee is logged in
-  useEffect(() => {
-    if (!authLoading && isAuthenticated && user && user.role?.toLowerCase() !== 'customer') {
-      navigate('/dashboard', { replace: true });
-    }
-  }, [isAuthenticated, user, authLoading, navigate]);
-
-  // Already logged in as employee
-  if (!authLoading && isAuthenticated && user?.role?.toLowerCase() !== 'customer') {
-    return <Navigate to="/dashboard" replace />;
-  }
 
   const handleChange = (e) => {
     setFormData({
@@ -36,9 +24,9 @@ const EmployeeLogin = () => {
 
     try {
       await login(formData, true);
-      // navigation handled by useEffect watching isAuthenticated
+      navigate('/dashboard', { replace: true });
     } catch (error) {
-      // Error is already handled by the auth context
+      // Error toast is handled by the auth context
     } finally {
       setIsLoading(false);
     }
