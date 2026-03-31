@@ -16,7 +16,7 @@ router.patch('/shop/:shopId/:employeeId', restrictTo('manager'), employeeControl
 router.delete('/shop/:shopId/:employeeId', restrictTo('manager'), employeeController.deleteEmployee);
 
 // Delivery man routes
-router.get('/delivery/orders', restrictTo('delivery man'), employeeController.getDeliveryManOrders);
-router.patch('/delivery/orders/:orderId/status', restrictTo('delivery man'), employeeController.updateDeliveryStatus);
+router.get('/delivery/orders', restrictTo('delivery man', 'chaser'), employeeController.getDeliveryManOrders);
+router.patch('/delivery/orders/:orderId/status', restrictTo('delivery man', 'chaser'), employeeController.updateDeliveryStatus);
 
 module.exports = router;

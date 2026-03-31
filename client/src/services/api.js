@@ -66,6 +66,7 @@ export const shopAPI = {
   updateShop: (id, data) => api.patch(`/shops/${id}`, data),
   addMeal: (shopId, data) => api.post(`/shops/${shopId}/meals`, data),
   updateMeal: (shopId, mealId, data) => api.patch(`/shops/${shopId}/meals/${mealId}`, data),
+  deleteMeal: (shopId, mealId) => api.delete(`/shops/${shopId}/meals/${mealId}`),
 };
 
 // Order API

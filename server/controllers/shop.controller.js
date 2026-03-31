@@ -378,6 +378,33 @@ class ShopController {
       next(error);
     }
   }
+
+  // Delete meal (for manager/chief)
+  async deleteMeal(req, res, next) {
+    try {
+      const { shopId, mealId } = req.params;
+
+      const userRole = req.user.jobTitle?.title?.toLowerCase();
+      if (!['manager', 'chief'].includes(userRole)) {
+        return next(new AppError('You do not have permission to delete meals', 403));
+      }
+
+      const meal = await prisma.meal.findFirst({
+        where: { id: parseInt(mealId), shopId: parseInt(shopId) }
+      });
+
+      if (!meal) {
+        return next(new AppError('Meal not found in this shop', 404));
+      }
+
+      await prisma.meal.delete({ where: { id: parseInt(mealId) } });
+
+      res.json({ status: 'success', message: 'Meal deleted successfully' });
+    } catch (error) {
+      logger.error('Delete meal error:', error);
+      next(error);
+    }
+  }
 }
 
 module.exports = new ShopController();

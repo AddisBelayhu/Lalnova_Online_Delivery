@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from 'react-query';
 import { Plus, Search, Edit2, Trash2, X, User, Phone, Mail, Briefcase } from 'lucide-react';
 import { employeeAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import { usePermissions } from '../../hooks/usePermissions';
 import toast from 'react-hot-toast';
 
 const EMPTY_EMP = {
@@ -165,6 +166,7 @@ function DeleteConfirm({ employee, shopId, onClose }) {
 
 export default function Employees() {
   const { user } = useAuth();
+  const { can } = usePermissions();
   const shopId = user?.shopId;
   const [search, setSearch] = useState('');
   const [modal, setModal] = useState(null);
@@ -194,13 +196,15 @@ export default function Employees() {
             className="w-full pl-9 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-400"
           />
         </div>
-        <button
-          onClick={() => setModal('add')}
-          className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-orange-500 to-red-500 text-white text-sm font-medium rounded-xl hover:opacity-90"
-        >
-          <Plus className="h-4 w-4" />
-          Add Employee
-        </button>
+        {can('employees.create') && (
+          <button
+            onClick={() => setModal('add')}
+            className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-orange-500 to-red-500 text-white text-sm font-medium rounded-xl hover:opacity-90"
+          >
+            <Plus className="h-4 w-4" />
+            Add Employee
+          </button>
+        )}
       </div>
 
       {isLoading ? (
@@ -249,20 +253,24 @@ export default function Employees() {
                   <td className="px-5 py-3.5 text-gray-500 hidden md:table-cell">{emp.email}</td>
                   <td className="px-5 py-3.5 text-right">
                     <div className="flex items-center justify-end gap-1">
-                      <button
-                        onClick={() => setModal(emp)}
-                        className="p-1.5 hover:bg-orange-50 rounded-lg text-gray-400 hover:text-orange-500 transition-colors"
-                        title="Edit"
-                      >
-                        <Edit2 className="h-4 w-4" />
-                      </button>
-                      <button
-                        onClick={() => setDeleteTarget(emp)}
-                        className="p-1.5 hover:bg-red-50 rounded-lg text-gray-400 hover:text-red-500 transition-colors"
-                        title="Delete"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                      {can('employees.edit') && (
+                        <button
+                          onClick={() => setModal(emp)}
+                          className="p-1.5 hover:bg-orange-50 rounded-lg text-gray-400 hover:text-orange-500 transition-colors"
+                          title="Edit"
+                        >
+                          <Edit2 className="h-4 w-4" />
+                        </button>
+                      )}
+                      {can('employees.delete') && (
+                        <button
+                          onClick={() => setDeleteTarget(emp)}
+                          className="p-1.5 hover:bg-red-50 rounded-lg text-gray-400 hover:text-red-500 transition-colors"
+                          title="Delete"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

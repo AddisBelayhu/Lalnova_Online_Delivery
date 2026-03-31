@@ -84,8 +84,6 @@ function App() {
                     <Route path="orders/:id" element={<OrderDetail />} />
                     <Route path="profile" element={<Profile />} />
                   </Route>
-
-                  <Route path="*" element={<Navigate to="/" replace />} />
                 </Route>
 
                 {/* ── Employee Dashboard ── */}
@@ -105,6 +103,9 @@ function App() {
                     <Route path="deliveries" element={<DeliveryDashboard />} />
                   </Route>
                 </Route>
+
+                {/* Catch-all: unknown routes go home */}
+                <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </Suspense>
 

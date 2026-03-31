@@ -12,8 +12,8 @@ router.get('/my-orders', orderController.getCustomerOrders);
 router.get('/:orderId/track', orderController.trackOrder);
 
 // Shop employee routes
-router.get('/shop/:shopId', restrictTo('manager', 'chief'), orderController.getShopOrders);
-router.patch('/:orderId/status', restrictTo('manager', 'chief'), orderController.updateOrderStatus);
+router.get('/shop/:shopId', restrictTo('manager', 'chief', 'chaser'), orderController.getShopOrders);
+router.patch('/:orderId/status', restrictTo('manager', 'chief', 'chaser'), orderController.updateOrderStatus);
 
 // Get single order (for customers and shop employees)
 router.get('/:orderId', orderController.getOrder);

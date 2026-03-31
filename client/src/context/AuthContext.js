@@ -132,6 +132,10 @@ export const AuthProvider = ({ children }) => {
         payload: { user: normalizeUser(user), token },
       });
 
+      // Write token synchronously so DashboardRoute can detect it
+      // before React re-renders with the new isAuthenticated state
+      localStorage.setItem('token', token);
+
       toast.success(`Welcome back, ${user.firstName}!`);
       return response.data;
     } catch (error) {

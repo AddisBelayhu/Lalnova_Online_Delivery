@@ -27,5 +27,6 @@ router.post('/', restrictTo('admin'), shopController.createShop);
 router.patch('/:shopId', restrictTo('manager'), shopController.updateShop);
 router.post('/:shopId/meals', restrictTo('manager', 'chief'), shopController.addMeal);
 router.patch('/:shopId/meals/:mealId', restrictTo('manager', 'chief'), shopController.updateMeal);
+router.delete('/:shopId/meals/:mealId', restrictTo('manager', 'chief'), shopController.deleteMeal);
 
 module.exports = router;

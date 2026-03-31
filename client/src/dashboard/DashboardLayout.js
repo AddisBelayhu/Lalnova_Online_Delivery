@@ -24,8 +24,13 @@ const navByRole = {
     { label: 'Orders',     icon: ShoppingBag,     to: '/dashboard/orders' },
     { label: 'Menu',       icon: UtensilsCrossed, to: '/dashboard/menu' },
   ],
+  chaser: [
+    { label: 'Overview',   icon: LayoutDashboard, to: '/dashboard' },
+    { label: 'Orders',     icon: ShoppingBag,     to: '/dashboard/orders' },
+    { label: 'My Deliveries', icon: Truck,        to: '/dashboard/deliveries' },
+  ],
   'delivery man': [
-    { label: 'My Deliveries', icon: Truck, to: '/dashboard/deliveries' },
+    { label: 'My Deliveries', icon: Truck,        to: '/dashboard/deliveries' },
   ],
 };
 

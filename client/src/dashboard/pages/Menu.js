@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from 'react-query';
-import { Plus, Search, Edit2, ToggleLeft, ToggleRight, X, Star, Image as ImageIcon } from 'lucide-react';
+import { Plus, Search, Edit2, Trash2, ToggleLeft, ToggleRight, X, Star, Image as ImageIcon } from 'lucide-react';
 import { shopAPI, uploadAPI } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import { usePermissions } from '../../hooks/usePermissions';
 import toast from 'react-hot-toast';
 import clsx from 'clsx';
 
@@ -247,10 +248,12 @@ function MealModal({ meal, shopId, onClose }) {
 
 export default function Menu() {
   const { user } = useAuth();
+  const { can } = usePermissions();
   const shopId = user?.shopId;
   const qc = useQueryClient();
   const [search, setSearch] = useState('');
   const [modal, setModal] = useState(null); // null | 'add' | meal object
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   const { data: mealsData, isLoading } = useQuery(
     ['shopMeals', shopId],
@@ -263,6 +266,18 @@ export default function Menu() {
     {
       onSuccess: () => qc.invalidateQueries(['shopMeals', shopId]),
       onError: () => toast.error('Failed to update'),
+    }
+  );
+
+  const deleteMeal = useMutation(
+    (mealId) => shopAPI.deleteMeal(shopId, mealId),
+    {
+      onSuccess: () => {
+        toast.success('Meal deleted');
+        qc.invalidateQueries(['shopMeals', shopId]);
+        setDeleteTarget(null);
+      },
+      onError: (err) => toast.error(err.response?.data?.message || 'Failed to delete'),
     }
   );
 
@@ -291,13 +306,15 @@ export default function Menu() {
             className="w-full pl-9 pr-4 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-400"
           />
         </div>
-        <button
-          onClick={() => setModal('add')}
-          className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-orange-500 to-red-500 text-white text-sm font-medium rounded-xl hover:opacity-90"
-        >
-          <Plus className="h-4 w-4" />
-          Add Meal
-        </button>
+        {can('menu.create') && (
+          <button
+            onClick={() => setModal('add')}
+            className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-orange-500 to-red-500 text-white text-sm font-medium rounded-xl hover:opacity-90"
+          >
+            <Plus className="h-4 w-4" />
+            Add Meal
+          </button>
+        )}
       </div>
 
       {isLoading ? (
@@ -363,12 +380,23 @@ export default function Menu() {
                             : <ToggleLeft className="h-5 w-5" />
                           }
                         </button>
-                        <button
-                          onClick={() => setModal(meal)}
-                          className="p-1.5 hover:bg-orange-50 rounded-lg text-gray-400 hover:text-orange-500 transition-colors"
-                        >
-                          <Edit2 className="h-4 w-4" />
-                        </button>
+                        {can('menu.edit') && (
+                          <button
+                            onClick={() => setModal(meal)}
+                            className="p-1.5 hover:bg-orange-50 rounded-lg text-gray-400 hover:text-orange-500 transition-colors"
+                          >
+                            <Edit2 className="h-4 w-4" />
+                          </button>
+                        )}
+                        {can('menu.delete') && (
+                          <button
+                            onClick={() => setDeleteTarget(meal)}
+                            className="p-1.5 hover:bg-red-50 rounded-lg text-gray-400 hover:text-red-500 transition-colors"
+                            title="Delete meal"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -391,6 +419,32 @@ export default function Menu() {
           shopId={shopId}
           onClose={() => setModal(null)}
         />
+      )}
+
+      {deleteTarget && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl">
+            <h3 className="font-semibold text-gray-900 mb-2">Delete Meal?</h3>
+            <p className="text-sm text-gray-500 mb-6">
+              Are you sure you want to delete <strong>{deleteTarget.name}</strong>? This cannot be undone.
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setDeleteTarget(null)}
+                className="flex-1 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-600 hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => deleteMeal.mutate(deleteTarget.id)}
+                disabled={deleteMeal.isLoading}
+                className="flex-1 py-2.5 bg-red-500 text-white rounded-xl text-sm font-medium hover:bg-red-600 disabled:opacity-50"
+              >
+                {deleteMeal.isLoading ? 'Deleting...' : 'Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
